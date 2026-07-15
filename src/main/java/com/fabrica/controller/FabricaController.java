@@ -205,26 +205,38 @@ public class FabricaController {
     }
 
     /**
-     * Solicita texto hasta que el usuario ingrese un valor válido.
+     * Solicita un texto válido para el nombre del cliente.
+     *
+     * No permite valores vacíos ni nombres formados únicamente
+     * por números.
      *
      * @param mensaje texto que se mostrará al usuario
-     * @return texto ingresado sin espacios adicionales
+     * @return nombre ingresado correctamente
      */
     private String leerTextoNoVacio(String mensaje) {
+
         String texto;
 
-        do {
+        while (true) {
             System.out.print(mensaje);
             texto = scanner.nextLine().trim();
 
             if (texto.isEmpty()) {
                 System.out.println(
-                        "El valor ingresado no puede estar vacío."
+                        "El nombre no puede estar vacío."
                 );
+                continue;
             }
-        } while (texto.isEmpty());
 
-        return texto;
+            if (!texto.matches("[\\p{L} ]+")) {
+                System.out.println(
+                        "Ingrese un nombre válido utilizando solo letras."
+                );
+                continue;
+            }
+
+            return texto;
+        }
     }
 
     /**
@@ -356,16 +368,100 @@ public class FabricaController {
         System.out.println(autoActual.obtenerDescripcion());
     }
 
+    /**
+     * Permite encender o apagar el automóvil que se encuentra en proceso.
+     *
+     * El comportamiento cambia según el estado actual del automóvil,
+     * aplicando el patrón State.
+     */
     public void cambiarEstado() {
-        System.out.println(
-                "\n[En desarrollo] Cambiar estado del automóvil."
-        );
+
+        if (autoActual == null) {
+            System.out.println(
+                    "\nNo existe un automóvil en proceso para cambiar su estado."
+            );
+            return;
+        }
+
+        int opcion;
+
+        do {
+            System.out.println("\n=========================================");
+            System.out.println("        ESTADO DEL AUTOMÓVIL");
+            System.out.println("=========================================");
+            System.out.println(
+                    "Estado actual: " + autoActual.getEstado().getNombre()
+            );
+            System.out.println("1. Encender automóvil");
+            System.out.println("2. Apagar automóvil");
+            System.out.println("0. Volver al menú principal");
+            System.out.print("Seleccione una opción: ");
+
+            opcion = leerEntero();
+
+            switch (opcion) {
+                case 1 -> autoActual.encender();
+
+                case 2 -> autoActual.apagar();
+
+                case 0 -> System.out.println(
+                        "Regresando al menú principal."
+                );
+
+                default -> System.out.println(
+                        "Seleccione una opción válida."
+                );
+            }
+
+        } while (opcion != 0);
     }
 
+    /**
+     * Restaura la configuración anterior del automóvil en proceso.
+     *
+     * El historial se administra mediante Memento, permitiendo
+     * recuperar un estado previo sin modificar directamente
+     * los atributos internos del automóvil.
+     */
     public void deshacerUltimoCambio() {
-        System.out.println(
-                "\n[En desarrollo] Deshacer último cambio."
+
+        if (autoActual == null) {
+            System.out.println(
+                    "\nNo existe un automóvil en proceso para deshacer cambios."
+            );
+            return;
+        }
+
+        CarMemento estadoAnterior = historial.deshacer();
+
+        if (estadoAnterior == null) {
+            System.out.println(
+                    "\nNo existen cambios anteriores para restaurar."
+            );
+            return;
+        }
+
+        Car autoAntesDelCambio = autoActual;
+        Car autoRestaurado = estadoAnterior.getInstantanea();
+
+        String cambioDeshecho = identificarCambioDeshecho(
+                autoAntesDelCambio,
+                autoRestaurado
         );
+
+        autoActual = autoRestaurado;
+
+        fabrica.actualizarAutoEnProceso(
+                autoAntesDelCambio,
+                autoActual
+        );
+
+        System.out.println(
+                "\nCambio deshecho: " + cambioDeshecho
+        );
+
+        System.out.println("\nConfiguración actual:");
+        System.out.println(autoActual.obtenerDescripcion());
     }
 
     public void verAutomoviles() {
@@ -387,5 +483,60 @@ public class FabricaController {
             constructorActual = null;
             historial.limpiar();
         }
+    }
+
+    /**
+     * Compara la configuración anterior con la restaurada
+     * para indicar qué cambio fue deshecho.
+     *
+     * @param anterior automóvil antes de restaurar el historial
+     * @param restaurado automóvil recuperado mediante Memento
+     * @return descripción del cambio deshecho
+     */
+    private String identificarCambioDeshecho(
+            Car anterior,
+            Car restaurado
+    ) {
+
+        if (!anterior.getColor().equals(restaurado.getColor())) {
+            return "se retiró el color " + anterior.getColor();
+        }
+
+        if (anterior.getVentana() != null
+                && restaurado.getVentana() == null) {
+            return "se retiraron las ventanas";
+        }
+
+        if (anterior.getAcabado() != null
+                && restaurado.getAcabado() == null) {
+            return "se retiró el acabado";
+        }
+
+        if (!anterior.getAsientos().isEmpty()
+                && restaurado.getAsientos().isEmpty()) {
+            return "se retiraron los asientos";
+        }
+
+        if (anterior.getChasis() != null
+                && restaurado.getChasis() == null) {
+            return "se retiró el chasis";
+        }
+
+        if (anterior.getTransmision() != null
+                && restaurado.getTransmision() == null) {
+            return "se retiró la transmisión";
+        }
+
+        if (anterior.getMotor() != null
+                && restaurado.getMotor() == null) {
+            return "se retiró el motor";
+        }
+
+        if (anterior.getNombreCliente() != null
+                && restaurado.getNombreCliente() == null) {
+            return "se eliminó el nombre del cliente";
+        }
+
+        return "se restauró la configuración anterior";
     }
 }

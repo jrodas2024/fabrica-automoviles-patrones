@@ -99,6 +99,13 @@ public class CarFactory {
             return false;
         }
 
+        if (!estaCompleto(car)) {
+            System.out.println(
+                    "El automóvil no puede finalizarse porque está incompleto."
+            );
+            return false;
+        }
+
         autosEnProceso.remove(car);
         autosProducidos.add(car);
 
@@ -220,6 +227,25 @@ public class CarFactory {
         );
 
         return car;
+    }
+
+    /**
+     * Verifica que el automóvil tenga instalados
+     * todos sus componentes principales.
+     *
+     * @param car Automóvil que será validado.
+     * @return true si el automóvil está completo.
+     */
+    private boolean estaCompleto(Car car) {
+
+        return car.getMotor() != null
+                && car.getTransmision() != null
+                && car.getChasis() != null
+                && !car.getAsientos().isEmpty()
+                && car.getAcabado() != null
+                && car.getVentana() != null
+                && car.getColor() != null
+                && !car.getColor().equalsIgnoreCase("Sin pintar");
     }
 
     /**
