@@ -9,6 +9,10 @@ import com.fabrica.builder.CarBuilder;
 import com.fabrica.memento.Caretaker;
 import com.fabrica.observer.ClientObserver;
 import com.fabrica.singleton.CarFactory;
+import com.fabrica.decorator.GPSDecorator;
+import com.fabrica.decorator.PremiumSoundDecorator;
+import com.fabrica.decorator.SunroofDecorator;
+import com.fabrica.memento.CarMemento;
 
 import java.util.Scanner;
 
@@ -222,11 +226,12 @@ public class FabricaController {
 
         return texto;
     }
+
     /**
-     * Crea un nuevo automóvil a partir de la última configuración terminada.
+     * Duplica la última configuración terminada mediante Prototype.
      *
-     * Se aplica Prototype para copiar todas las piezas y características
-     * del automóvil anterior sin volver a construirlo desde cero.
+     * La copia conserva sus piezas, estado y accesorios, pero se asigna
+     * a un cliente diferente y queda registrada como automóvil en proceso.
      */
     public void duplicarUltimaConfiguracion() {
 
@@ -249,28 +254,12 @@ public class FabricaController {
 
         copia.setNombreCliente(nuevoCliente);
 
-        constructorActual = new CarBuilder();
+        autoActual = fabrica.registrarAutoEnProceso(copia);
 
-        constructorActual
-                .conNombreCliente(nuevoCliente)
-                .conMotor(copia.getMotor())
-                .conTransmision(copia.getTransmision())
-                .conChasis(copia.getChasis())
-                .conAsientos(
-                        copia.getAsientos().get(0),
-                        copia.getAsientos().size()
-                )
-                .conAcabado(copia.getAcabado())
-                .conVentana(copia.getVentana())
-                .conColor(copia.getColor());
-
-        autoActual = fabrica.registrarAutoEnProceso(
-                nuevoCliente,
-                constructorActual
-        );
+        constructorActual = null;
 
         historial.limpiar();
-        historial.guardar(constructorActual.guardar());
+        historial.guardar(new CarMemento(autoActual));
 
         fabrica.getNotificador().registrarObservador(
                 new ClientObserver(nuevoCliente)
@@ -287,10 +276,84 @@ public class FabricaController {
         );
     }
 
+    /**
+     * Permite agregar accesorios al automóvil que se encuentra en proceso.
+     *
+     * Cada accesorio se incorpora mediante Decorator, sin modificar
+     * directamente la clase Car.
+     */
     public void agregarAccesorios() {
-        System.out.println(
-                "\n[En desarrollo] Agregar accesorios."
-        );
+
+        if (autoActual == null) {
+            System.out.println(
+                    "\nNo existe un automóvil en proceso para agregar accesorios."
+            );
+            return;
+        }
+
+        int opcion;
+
+        do {
+            System.out.println("\n=========================================");
+            System.out.println("          AGREGAR ACCESORIOS");
+            System.out.println("=========================================");
+            System.out.println("1. Sistema GPS");
+            System.out.println("2. Sistema de sonido premium");
+            System.out.println("3. Techo solar");
+            System.out.println("0. Finalizar selección");
+            System.out.print("Seleccione una opción: ");
+
+            opcion = leerEntero();
+
+            Car autoAnterior = autoActual;
+
+            switch (opcion) {
+                case 1 -> {
+                    autoActual = new GPSDecorator(autoActual);
+                    fabrica.actualizarAutoEnProceso(
+                            autoAnterior,
+                            autoActual
+                    );
+                    System.out.println(
+                            "Sistema GPS agregado correctamente."
+                    );
+                }
+
+                case 2 -> {
+                    autoActual = new PremiumSoundDecorator(autoActual);
+                    fabrica.actualizarAutoEnProceso(
+                            autoAnterior,
+                            autoActual
+                    );
+                    System.out.println(
+                            "Sistema de sonido premium agregado correctamente."
+                    );
+                }
+
+                case 3 -> {
+                    autoActual = new SunroofDecorator(autoActual);
+                    fabrica.actualizarAutoEnProceso(
+                            autoAnterior,
+                            autoActual
+                    );
+                    System.out.println(
+                            "Techo solar agregado correctamente."
+                    );
+                }
+
+                case 0 -> System.out.println(
+                        "Selección de accesorios finalizada."
+                );
+
+                default -> System.out.println(
+                        "Seleccione una opción válida."
+                );
+            }
+
+        } while (opcion != 0);
+
+        System.out.println("\nConfiguración actual del automóvil:");
+        System.out.println(autoActual.obtenerDescripcion());
     }
 
     public void cambiarEstado() {

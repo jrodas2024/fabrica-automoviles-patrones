@@ -135,7 +135,7 @@ public class CarFactory {
     }
 
     /**
-     * Muestra un resumen de los automóviles producidos.
+     * Muestra la configuración completa de los automóviles terminados.
      */
     public void listarAutosProducidos() {
 
@@ -156,12 +156,70 @@ public class CarFactory {
             Car car = autosProducidos.get(i);
 
             System.out.println(
-                    (i + 1) + ". Cliente: "
-                            + car.getNombreCliente()
-                            + " | Color: "
-                            + car.getColor()
+                    "\nAutomóvil " + (i + 1)
+            );
+
+            System.out.println(
+                    "-----------------------------------------"
+            );
+
+            System.out.println(car.obtenerDescripcion());
+        }
+    }
+
+    /**
+     * Sustituye un automóvil en proceso por su versión actualizada.
+     *
+     * Este método se utiliza cuando el automóvil recibe accesorios
+     * mediante el patrón Decorator.
+     *
+     * @param autoAnterior automóvil registrado inicialmente
+     * @param autoActualizado automóvil con los accesorios agregados
+     * @return true si se encontró y actualizó el automóvil
+     */
+    public boolean actualizarAutoEnProceso(
+            Car autoAnterior,
+            Car autoActualizado
+    ) {
+        int posicion = autosEnProceso.indexOf(autoAnterior);
+
+        if (posicion == -1) {
+            return false;
+        }
+
+        autosEnProceso.set(posicion, autoActualizado);
+        return true;
+    }
+
+    /**
+     * Registra directamente un automóvil ya configurado.
+     *
+     * Este método se utiliza al duplicar una configuración mediante
+     * Prototype, conservando las piezas y los accesorios del automóvil.
+     *
+     * @param car automóvil que será registrado en proceso
+     * @return automóvil registrado
+     */
+    public Car registrarAutoEnProceso(Car car) {
+
+        if (car == null) {
+            throw new IllegalArgumentException(
+                    "El automóvil no puede ser nulo."
             );
         }
+
+        System.out.println(
+                "\n--- Iniciando fabricación para "
+                        + car.getNombreCliente() + " ---"
+        );
+
+        autosEnProceso.add(car);
+
+        System.out.println(
+                "El automóvil fue registrado en proceso."
+        );
+
+        return car;
     }
 
     /**
