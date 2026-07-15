@@ -1,6 +1,13 @@
 package com.fabrica.observer;
 
+import com.fabrica.observer.Observer;
+
+/**
+ * Representa a un cliente que desea conocer cuándo termina
+ * la fabricación de su automóvil.
+ */
 public class ClientObserver implements Observer {
+
     private final String nombre;
 
     public ClientObserver(String nombre) {
@@ -14,6 +21,8 @@ public class ClientObserver implements Observer {
 
     @Override
     public void actualizar(String mensaje) {
-        System.out.println("  [Observer " + nombre + "] Recibio: " + mensaje);
+        System.out.println(
+                "[Notificación para " + nombre + "] " + mensaje
+        );
     }
 }

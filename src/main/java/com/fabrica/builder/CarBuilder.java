@@ -84,6 +84,9 @@ public class CarBuilder {
         return car;
     }
 
+    public Car construir() {
+        return car;
+    }
     public CarMemento guardar() {
         return new CarMemento(car);
     }

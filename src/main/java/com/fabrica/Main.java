@@ -11,7 +11,7 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
         MenuPrincipal menu = new MenuPrincipal();
-        FabricaController controller = new FabricaController();
+        FabricaController controller = new FabricaController(scanner);
 
         int opcion;
 
