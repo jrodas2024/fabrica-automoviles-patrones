@@ -27,6 +27,7 @@ public class Main {
                 case 5 -> controller.deshacerUltimoCambio();
                 case 6 -> controller.verAutomoviles();
                 case 7 -> controller.finalizarYNotificar();
+                case 8 -> controller.demostrarProxy();
                 case 0 -> System.out.println("\nSaliendo del sistema...");
                 default -> System.out.println("\nOpción no válida.");
             }

@@ -13,6 +13,11 @@ import com.fabrica.decorator.GPSDecorator;
 import com.fabrica.decorator.PremiumSoundDecorator;
 import com.fabrica.decorator.SunroofDecorator;
 import com.fabrica.memento.CarMemento;
+import com.fabrica.proxy.AccessProxy;
+import com.fabrica.proxy.LoggingProxy;
+import com.fabrica.proxy.RealCar;
+import com.fabrica.proxy.SecurityProxy;
+import com.fabrica.proxy.VirtualProxy;
 
 import java.util.Scanner;
 
@@ -538,5 +543,53 @@ public class FabricaController {
         }
 
         return "se restauró la configuración anterior";
+    }
+
+    public void demostrarProxy() {
+        System.out.println("\n--- PROXY: Control de acceso y logging ---");
+
+        // Verificar si hay un auto para usar
+        Car ultimoAuto = fabrica.getUltimaConfiguracion();
+        if (ultimoAuto == null) {
+            System.out.println("  No hay auto disponible. Cree uno primero.");
+            return;
+        }
+
+        // Crear el objeto real
+        RealCar realCar = new RealCar(ultimoAuto);
+
+        // 1. AccessProxy - usuario con permiso
+        System.out.println("\n  AccessProxy - Usuario Admin:");
+        AccessProxy accesoAdmin = new AccessProxy(realCar, "Admin");
+        accesoAdmin.encender();
+        accesoAdmin.apagar();
+
+        // 2. AccessProxy - usuario sin permiso
+        System.out.println("\n  AccessProxy - Usuario Invitado:");
+        AccessProxy accesoInvitado = new AccessProxy(realCar, "Invitado");
+        accesoInvitado.encender();
+
+        // 3. LoggingProxy
+        System.out.println("\n  LoggingProxy - Registro de operaciones:");
+        LoggingProxy loggingProxy = new LoggingProxy(realCar);
+        loggingProxy.encender();
+        loggingProxy.apagar();
+
+        // 4. VirtualProxy (lazy loading)
+        System.out.println("\n  VirtualProxy - Lazy loading:");
+        VirtualProxy virtualProxy = new VirtualProxy("Ana Martinez", "Azul");
+        System.out.println("    Auto no creado aun");
+        System.out.println("    Intentando encender (crea el auto ahora):");
+        virtualProxy.encender();
+
+        // 5. SecurityProxy (acceso + logging)
+        System.out.println("\n  SecurityProxy - Acceso + Logging:");
+        SecurityProxy securityProxy = new SecurityProxy(realCar, "Gerente");
+        securityProxy.encender();
+
+        SecurityProxy securityDenegado = new SecurityProxy(realCar, "Invitado");
+        securityDenegado.encender();
+
+        System.out.println();
     }
 }

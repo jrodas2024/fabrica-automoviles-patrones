@@ -15,6 +15,7 @@ public class MenuPrincipal {
                 5. Deshacer último cambio
                 6. Ver automóviles fabricados
                 7. Finalizar fabricación y notificar
+                8. Demostrar Proxy
                 0. Salir
                 =========================================
                 Seleccione una opción:
